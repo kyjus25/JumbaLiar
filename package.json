@@ -1,0 +1,51 @@
+{
+  "name": "jumbaliar",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun vite dev --port 3000",
+    "build": "bun --bun vite build",
+    "start": "bun .output/server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "db:generate": "bunx drizzle-kit generate",
+    "db:migrate": "bunx drizzle-kit migrate"
+  },
+  "dependencies": {
+    "@faker-js/faker": "latest",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.172.1",
+    "class-variance-authority": "latest",
+    "clsx": "latest",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "drizzle-orm": "latest",
+    "image-size": "latest",
+    "lucide-react": "latest",
+    "next-themes": "^0.4.6",
+    "nitro": "latest",
+    "radix-ui": "^1.9.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "rou3": "latest",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "latest",
+    "valibot": "latest",
+    "yaml": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@tanstack/react-devtools": "^0.10.17",
+    "@tanstack/react-query-devtools": "^5.108.9",
+    "@tanstack/react-router-devtools": "^1.167.7",
+    "@types/bun": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "drizzle-kit": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

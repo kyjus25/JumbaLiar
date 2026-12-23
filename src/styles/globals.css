@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface: var(--card);
+  --color-surface-elevated: var(--secondary);
+  --color-saffron: var(--saffron);
+  --color-okra: var(--okra);
+  --color-bayou: var(--bayou);
+  --color-crimson: var(--destructive);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #e56238;
+  --primary-foreground: #ffffff;
+  --secondary: #e2ecf5;
+  --secondary-foreground: #0f2942;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #e2ecf5;
+  --accent-foreground: #0f2942;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #0284c7;
+  --saffron: #d97706;
+  --okra: #16a34a;
+  --bayou: #0284c7;
+}
+
+.dark {
+  --background: #090d13;
+  --foreground: #f1f5f9;
+  --card: #111824;
+  --card-foreground: #f1f5f9;
+  --popover: #141d2b;
+  --popover-foreground: #f1f5f9;
+  --primary: #f37950;
+  --primary-foreground: #ffffff;
+  --secondary: #162233;
+  --secondary-foreground: #dbeafe;
+  --muted: #141e2c;
+  --muted-foreground: #8b9bb4;
+  --accent: #1a2940;
+  --accent-foreground: #e2eeff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1e2b3d;
+  --input: #233247;
+  --ring: #0ea5e9;
+  --saffron: #f59e0b;
+  --okra: #22c55e;
+  --bayou: #0ea5e9;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}

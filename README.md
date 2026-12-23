@@ -1,75 +1,41 @@
 <p align="center">
-    <img src="./frontend/src/assets/logo.png" width="100" height="100">
+  <img src="./public/logo.png" width="96" height="96" alt="JumbaLiar Logo" />
 </p>
 
-<h1>JumbaLiar</h1>
-JumbaLiar is a frontend and backend that allows the user to quickly generate mockdata using dynamically generated express endpoints.
+# JumbaLiar v2
 
-<h1>🚧 Work in Progress 🚧</h1>
+A spicy, team-shared mock API & proxy workbench built with **Bun + Nitro v3 + React + Vite + shadcn/ui + Drizzle (`bun:sqlite`) + Valibot**.
 
-## Prerequisites
-• Angular CLI (`npm install @angular/cli -g` if you do not already have it.)<br>
-• Docker Compose
+## What's New in v2
 
-## Default Ports
+- **Zero-restart dynamic routing**: In-memory `rou3` radix router rebuilds atomically on every edit (no more `process.exit()`).
+- **Single container, zero external DB**: Embedded SQLite via `bun:sqlite` + Drizzle ORM stored in `/data/jumbaliar.db`.
+- **Explicit per-endpoint Mock vs. Proxy**: Toggle any endpoint between local conditional mock rules and forwarding to a chosen upstream Application (with per-app TLS verification).
+- **Conditional Rule Engine + Chaos/Latency + Mock Auth**: Match on path params, query params, headers, JSON body keys, or simulated mock users; inject latency, jitter, or failure rates.
+- **Valibot Payload Validation & Faker.js Seeding**: Define structured Types/DTOs, validate incoming requests with Valibot, and seed realistic fake data in one click.
+- **Live OpenAPI 3.1 + Nitro v3 Scalar & Swagger**: Always-fresh `/_openapi.json` served via `/_scalar` and `/_swagger`, plus **OpenAPI v1 (Swagger 1.2), v2 (Swagger 2.0), and v3 (3.0/3.1)** import.
+- **Live Traffic Inspector & SSE Change Feed**: Real-time request/response inspector drawer + `/services/_sse` data change stream.
+- **First-run Admin Bootstrap & RBAC**: Invite-only team onboarding (`Admin`, `Editor`, `Viewer`), Argon2id password hashing via `Bun.password`, and path-safe media uploads.
 
-• Backend `http://localhost`<br>
-• Frontend `http://localhost:8086`
+## Quick Start (Local with Bun)
+
+```bash
+bun install
+bun run dev
+```
+
+Open `http://localhost:3000`. On first launch, create your Admin account via the setup wizard.
 
 ## Docker
 
-Example docker-compose.yml
+```bash
+docker compose up --build -d
+```
 
-    version: "3.8"
-    services:
-      backend:
-        build: ./backend
-        restart: always
-        container_name: jumbaliar-backend
-        env_file:
-          - .env
-        volumes:
-          - ./uploads:/node/uploads
-        depends_on:
-          - couchdb
-        links:
-          - "couchdb"
-        ports:
-          - 80:80
-      frontend:
-        build: ./frontend
-        restart: always
-        container_name: jumbaliar-frontend
-        env_file:
-          - .env
-        depends_on:
-          - couchdb
-        ports:
-          - 8086:80
-      couchdb:
-        image: couchdb
-        restart: always
-        container_name: couchdb
-        env_file:
-          - .env
-        ports:
-          - "5984:5984"
-        volumes:
-          - couchdb:/opt/couchdb/data
-    volumes:
-      couchdb:
-
-Example .env file
-
-    BACKEND_URL=http://localhost
-    COUCHDB_URL=couchdb:5984
-    COUCHDB_USER=admin
-    COUCHDB_PASSWORD=admin
-
-**Note**
-- `restart:always` on the backend is essential to how the system works. Express must be restarted when new endpoints are added.
-- `BACKEND_URL` must match the URL of the backend.
-
-## TODO
-- Refer to [Projects](https://github.com/pavlovmedia/JumbaLiar/projects/1) page for open issues and features
-
+- Workbench UI: `http://localhost:3000`
+- Scalar API Reference: `http://localhost:3000/scalar-ui/`
+- Swagger UI: `http://localhost:3000/swagger-ui/`
+- OpenAPI / Swagger JSON: `http://localhost:3000/services/swagger.json`
+- Mock & Proxy endpoints: `http://localhost:3000/services/*`
+- Real-time SSE Change Feed: `http://localhost:3000/services/_sse`
+- WebSocket DTO Monitor: `ws://localhost:3000/ws/dtoMonitor`

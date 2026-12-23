@@ -1,38 +1,17 @@
-version: "3.8"
 services:
-  backend:
-    build: ./backend
-    restart: always
-    container_name: jumbaliar-backend
-    env_file:
-      - .env
+  jumbaliar:
+    build: .
+    container_name: jumbaliar
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JUMBALIAR_DATA_DIR=/data
+      - JUMBALIAR_SECRET=${JUMBALIAR_SECRET:-change-me-in-production}
+      - JUMBALIAR_INSECURE_COOKIE=${JUMBALIAR_INSECURE_COOKIE:-true}
     volumes:
-      - ./backend/uploads:/node/uploads
-    depends_on:
-      - couchdb
-    links:
-      - "couchdb"
-    ports:
-      - 80:80
-  frontend:
-    build: ./frontend
-    restart: always
-    container_name: jumbaliar-frontend
-    env_file:
-      - .env
-    depends_on:
-      - couchdb
-    ports:
-      - 8086:80
-  couchdb:
-    image: couchdb
-    restart: always
-    container_name: couchdb
-    env_file:
-      - .env
-    ports:
-      - "5984:5984"
-    volumes:
-      - couchdb:/opt/couchdb/data
+      - jumbaliar_data:/data
+
 volumes:
-  couchdb:
+  jumbaliar_data:
