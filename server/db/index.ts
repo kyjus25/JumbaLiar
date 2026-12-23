@@ -105,6 +105,12 @@ function initSchema(sqlite: Database) {
       created_at INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS traffic_logs (
       id TEXT PRIMARY KEY,
       timestamp INTEGER NOT NULL,

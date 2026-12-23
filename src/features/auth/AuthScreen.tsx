@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { KeyRound, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, type User } from '@/lib/api'
+import { api, type RegistrationMode, type User } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -10,11 +10,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface AuthScreenProps {
   initialized: boolean
+  registrationMode: RegistrationMode
   onAuthenticated: (user: User) => void
 }
 
-export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
-  const [mode, setMode] = useState<'login' | 'setup' | 'invite'>(initialized ? 'login' : 'setup')
+export function AuthScreen({ initialized, registrationMode, onAuthenticated }: AuthScreenProps) {
+  const [mode, setMode] = useState<'login' | 'setup' | 'register' | 'invite'>(initialized ? 'login' : 'setup')
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -28,6 +29,9 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
     try {
       if (mode === 'setup') {
         const res = await api.auth.setup({ email, firstName, lastName, password })
+        onAuthenticated(res.user)
+      } else if (mode === 'register') {
+        const res = await api.auth.register({ email, firstName, lastName, password })
         onAuthenticated(res.user)
       } else if (mode === 'invite') {
         const res = await api.auth.acceptInvite({ token: inviteToken, firstName, lastName, password })
@@ -45,7 +49,6 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-6 bg-background overflow-hidden">
-      {/* Subtle radially-masked dot grid + soft ambient bayou/coral depth */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -60,7 +63,8 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
         aria-hidden
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[640px] rounded-full blur-3xl opacity-20"
         style={{
-          background: 'radial-gradient(circle at 40% 50%, var(--primary), transparent 60%), radial-gradient(circle at 65% 55%, var(--bayou), transparent 65%)',
+          background:
+            'radial-gradient(circle at 40% 50%, var(--primary), transparent 60%), radial-gradient(circle at 65% 55%, var(--bayou), transparent 65%)',
         }}
       />
 
@@ -74,9 +78,9 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
           {mode === 'setup' ? (
             <div className="w-full text-left rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground space-y-1">
               <div className="font-semibold text-foreground">First-run setup</div>
-              <p>Create the initial Admin account. Public sign-up stays disabled after setup.</p>
+              <p>Create the initial Admin account to configure your workspace.</p>
             </div>
-          ) : (
+          ) : registrationMode === 'invite_only' ? (
             <Tabs value={mode} onValueChange={(v) => setMode(v as 'login' | 'invite')} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="login" className="text-xs gap-1.5">
@@ -87,7 +91,21 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-          )}
+          ) : registrationMode === 'open' ? (
+            <Tabs value={mode} onValueChange={(v) => setMode(v as 'login' | 'register' | 'invite')} className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="login" className="text-xs">
+                  Sign in
+                </TabsTrigger>
+                <TabsTrigger value="register" className="text-xs">
+                  Register
+                </TabsTrigger>
+                <TabsTrigger value="invite" className="text-xs">
+                  Invite
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          ) : null}
         </CardHeader>
 
         <CardContent>
@@ -119,7 +137,7 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
               </div>
             )}
 
-            {(mode === 'setup' || mode === 'invite') && (
+            {(mode === 'setup' || mode === 'register' || mode === 'invite') && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="first-name">First name</Label>
@@ -150,9 +168,11 @@ export function AuthScreen({ initialized, onAuthenticated }: AuthScreenProps) {
                 ? 'Working...'
                 : mode === 'setup'
                   ? 'Create Admin account'
-                  : mode === 'invite'
-                    ? 'Join JumbaLiar'
-                    : 'Sign in'}
+                  : mode === 'register'
+                    ? 'Create account'
+                    : mode === 'invite'
+                      ? 'Join JumbaLiar'
+                      : 'Sign in'}
             </Button>
           </form>
         </CardContent>

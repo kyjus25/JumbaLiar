@@ -115,16 +115,25 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type RegistrationMode = 'closed' | 'invite_only' | 'open'
+
 export const api = {
   auth: {
-    status: () => request<{ initialized: boolean; user: User | null }>('/_api/auth/status'),
+    status: () => request<{ initialized: boolean; user: User | null; registrationMode: RegistrationMode }>('/_api/auth/status'),
     setup: (data: { email: string; firstName: string; lastName: string; password: string }) =>
       request<{ user: User; token: string }>('/_api/auth/setup', { method: 'POST', body: JSON.stringify(data) }),
     login: (data: { email: string; password: string }) =>
       request<{ user: User; token: string }>('/_api/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+    register: (data: { email: string; firstName: string; lastName: string; password: string }) =>
+      request<{ user: User; token: string }>('/_api/auth/register', { method: 'POST', body: JSON.stringify(data) }),
     logout: () => request<{ ok: boolean }>('/_api/auth/logout', { method: 'POST' }),
     acceptInvite: (data: { token: string; firstName: string; lastName: string; password: string }) =>
       request<{ user: User; token: string }>('/_api/auth/accept-invite', { method: 'POST', body: JSON.stringify(data) }),
+  },
+  settings: {
+    get: () => request<{ registrationMode: RegistrationMode }>('/_api/settings'),
+    update: (data: { registrationMode: RegistrationMode }) =>
+      request<{ registrationMode: RegistrationMode }>('/_api/settings', { method: 'PATCH', body: JSON.stringify(data) }),
   },
   accounts: {
     list: () => request<{ accounts: User[]; invites: Invite[] }>('/_api/accounts'),

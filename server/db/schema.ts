@@ -90,6 +90,12 @@ export const mediaAssets = sqliteTable('media_assets', {
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 export const trafficLogs = sqliteTable('traffic_logs', {
   id: text('id').primaryKey(),
   timestamp: integer('timestamp', { mode: 'timestamp_ms' }).notNull(),

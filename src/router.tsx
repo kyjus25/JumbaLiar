@@ -24,7 +24,6 @@ import { ApplicationsView } from '@/features/applications/ApplicationsView'
 import { ImporterView } from '@/features/importer/ImporterView'
 import { MediaView } from '@/features/media/MediaView'
 import { AccountsView } from '@/features/accounts/AccountsView'
-import { PlaygroundView } from '@/features/playground/PlaygroundView'
 import { SettingsView } from '@/features/settings/SettingsView'
 
 function useCanEdit() {
@@ -212,16 +211,6 @@ const teamRoute = createRoute({
   },
 })
 
-const playgroundRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/playground',
-  component: function PlaygroundRoute() {
-    const { data: endpoints = [] } = useEndpoints()
-    const { data: types = [] } = useTypes()
-    return <PlaygroundView endpoints={endpoints} types={types} />
-  },
-})
-
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
@@ -240,7 +229,6 @@ const routeTree = rootRoute.addChildren([
   importRoute,
   mediaRoute,
   teamRoute,
-  playgroundRoute,
   settingsRoute,
 ])
 

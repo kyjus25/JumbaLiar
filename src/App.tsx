@@ -6,6 +6,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import {
   Activity,
   BookOpen,
+  ChevronsUpDown,
   Command,
   Database,
   ExternalLink,
@@ -18,7 +19,6 @@ import {
   Moon,
   Settings,
   Sun,
-  Terminal,
   Users,
 } from 'lucide-react'
 import { api, type User } from '@/lib/api'
@@ -46,15 +46,24 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { Toaster } from '@/components/ui/sonner'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 export default function AppShell() {
   const { data: authData, isLoading } = useAuthStatus()
   const user = authData?.user ?? null
   const initialized = authData?.initialized ?? true
+  const registrationMode = authData?.registrationMode ?? 'invite_only'
 
   const { data: types = [] } = useTypes(Boolean(user))
   const { data: endpoints = [] } = useEndpoints(Boolean(user))
@@ -63,7 +72,6 @@ export default function AppShell() {
   const { data: accountsData } = useAccounts(Boolean(user))
   const teamCount = accountsData?.accounts.length ?? 0
 
-  // Surgical SSE cache invalidation across tabs
   useRealtimeQuerySync(Boolean(user))
 
   const [dark, setDark] = useState(true)
@@ -89,13 +97,13 @@ export default function AppShell() {
   }, [])
 
   async function handleAuthenticated(u: User) {
-    queryClient.setQueryData(queryKeys.auth, { initialized: true, user: u })
+    queryClient.setQueryData(queryKeys.auth, { initialized: true, user: u, registrationMode })
     await queryClient.invalidateQueries()
   }
 
   async function handleLogout() {
     await api.auth.logout()
-    queryClient.setQueryData(queryKeys.auth, { initialized: true, user: null })
+    queryClient.setQueryData(queryKeys.auth, { initialized: true, user: null, registrationMode })
     queryClient.clear()
   }
 
@@ -110,31 +118,31 @@ export default function AppShell() {
   if (!user) {
     return (
       <TooltipProvider>
-        <AuthScreen initialized={initialized} onAuthenticated={handleAuthenticated} />
+        <AuthScreen
+          initialized={initialized}
+          registrationMode={registrationMode}
+          onAuthenticated={handleAuthenticated}
+        />
         <Toaster theme={dark ? 'dark' : 'light'} position="bottom-right" />
       </TooltipProvider>
     )
   }
 
   const canEdit = user.role === 'admin' || user.role === 'editor'
+  const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'U'
 
-  const workbenchNav = [
+  const mainNav = [
     { to: '/types' as const, label: 'Types & Data', icon: Database, count: types.length },
     { to: '/endpoints' as const, label: 'Endpoints', icon: Flame, count: endpoints.length },
     { to: '/applications' as const, label: 'Applications', icon: Globe, count: applications.length },
     { to: '/media' as const, label: 'Media Assets', icon: ImageIcon, count: media.length },
-  ]
-
-  const workspaceNav = [
-    { to: '/playground' as const, label: 'API Playground', icon: Terminal },
     { to: '/team' as const, label: 'Team & RBAC', icon: Users, count: teamCount },
-    { to: '/settings' as const, label: 'Settings & Export', icon: Settings },
   ]
 
-  const navItems = [
-    ...workbenchNav,
-    ...workspaceNav,
+  const paletteNav = [
+    ...mainNav,
     { to: '/import' as const, label: 'OpenAPI Import', icon: FileUp },
+    { to: '/settings' as const, label: 'Settings & Connections', icon: Settings },
   ]
 
   return (
@@ -162,7 +170,7 @@ export default function AppShell() {
           </div>
 
           <nav className="flex-1 px-2.5 space-y-0.5 overflow-y-auto">
-            {workbenchNav.map((item) => {
+            {mainNav.map((item) => {
               const Icon = item.icon
               const active = location.pathname.startsWith(item.to)
               return (
@@ -184,36 +192,6 @@ export default function AppShell() {
                 </Link>
               )
             })}
-
-            <Separator className="my-3" />
-
-            <div className="space-y-0.5">
-              <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">Workspace</div>
-              {workspaceNav.map((item) => {
-                const Icon = item.icon
-                const active = location.pathname.startsWith(item.to)
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={cn(
-                      'w-full px-2.5 py-2 rounded-md text-xs font-medium flex items-center justify-between transition-colors',
-                      active
-                        ? 'bg-primary/12 text-primary'
-                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                    )}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </span>
-                    {item.count !== undefined && (
-                      <span className="font-mono text-[11px] opacity-75">{item.count}</span>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
 
             <Separator className="my-3" />
 
@@ -267,33 +245,61 @@ export default function AppShell() {
             </div>
           </nav>
 
-          <div className="p-3 border-t border-border flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-xs font-medium truncate">
-                {user.firstName} {user.lastName}
-              </div>
-              <Badge variant="secondary" className="capitalize mt-0.5 text-[10px]">
-                {user.role}
-              </Badge>
-            </div>
-            <div className="flex items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setDark((v) => !v)}>
-                    {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Toggle theme</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={handleLogout}>
-                    <LogOut className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Sign out</TooltipContent>
-              </Tooltip>
-            </div>
+          {/* Account Popover / Dropdown */}
+          <div className="p-2.5 border-t border-border">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="w-full flex items-center justify-between gap-2 rounded-md px-2 py-2 text-left hover:bg-accent transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-7 w-7 rounded-full bg-secondary text-secondary-foreground border border-border flex items-center justify-center text-[11px] font-semibold shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium truncate">
+                        {user.firstName} {user.lastName}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground capitalize truncate">{user.role}</div>
+                    </div>
+                  </div>
+                  <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-52">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium truncate">
+                        {user.firstName} {user.lastName}
+                      </span>
+                      <Badge variant="secondary" className="capitalize text-[10px]">
+                        {user.role}
+                      </Badge>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground font-mono truncate">{user.email}</span>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate({ to: '/settings' })}>
+                  <Settings className="h-4 w-4" />
+                  <span>Settings &amp; Connections</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDark((v) => !v)}>
+                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  <span>Switch to {dark ? 'Light' : 'Dark'} mode</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </aside>
 
@@ -312,7 +318,7 @@ export default function AppShell() {
           <CommandList>
             <CommandEmpty>No matching commands.</CommandEmpty>
             <CommandGroup heading="Navigation">
-              {navItems.map((item) => {
+              {paletteNav.map((item) => {
                 const Icon = item.icon
                 return (
                   <CommandItem

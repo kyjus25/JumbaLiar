@@ -2,6 +2,7 @@ import { createError, defineHandler, readValidatedBody } from 'nitro/h3'
 import { eq } from 'drizzle-orm'
 import * as v from 'valibot'
 import { getDb, schema } from '../../../db'
+import { getRegistrationMode } from '../../../db/settings'
 import { hashPassword, setSessionCookie, signToken } from '../../../auth'
 
 const AcceptInviteSchema = v.object({
@@ -12,6 +13,10 @@ const AcceptInviteSchema = v.object({
 })
 
 export default defineHandler(async (event) => {
+  const mode = await getRegistrationMode()
+  if (mode === 'closed') {
+    throw createError({ statusCode: 403, statusMessage: 'Registration is disabled by the workspace administrator' })
+  }
   const body = await readValidatedBody(event, AcceptInviteSchema)
   const db = getDb()
 
